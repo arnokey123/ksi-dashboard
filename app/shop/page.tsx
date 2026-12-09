@@ -201,7 +201,7 @@ export default function ShopDashboard() {
                 }, {})).sort((a: any, b: any) => b[1] - a[1]).slice(0, 5).map(([name, qty], i) => (
                   <div key={i} className="flex justify-between items-center text-xs bg-zinc-800/50 p-2 rounded">
                     <span className="text-zinc-300 truncate pr-2">{name}</span>
-                    <span className="text-zinc-400 font-mono">{qty} sold</span>
+                    <span className="text-zinc-400 font-mono">{Number(qty).toLocaleString('en-KE', { maximumFractionDigits: 2 })} sold</span>
                   </div>
                 ))}
               </div>
