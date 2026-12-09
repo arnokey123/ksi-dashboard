@@ -35,8 +35,8 @@ function WeeklyChart({ sales }: { sales: any[] }) {
       <h3 className="text-zinc-400 text-sm font-bold uppercase mb-4">Revenue Trend</h3>
       <div className="flex items-end justify-between gap-2 h-32">
         {dailyTotals.map((val, i) => (
-          <div key={i} className="flex flex-col items-center gap-1 flex-1">
-            <div className="w-full bg-zinc-800 rounded-t relative" style={{ height: `${(val / maxVal) * 100}%`, minHeight: val > 0 ? '4px' : '0px' }}>
+          <div key={i} className="flex flex-col items-center justify-end gap-1 flex-1 h-full">
+            <div className="w-full bg-zinc-800 rounded-t relative mt-5" style={{ height: `${(val / maxVal) * 100}%`, minHeight: val > 0 ? '4px' : '0px' }}>
               {val > 0 && <div className="absolute -top-5 w-full text-center text-[10px] text-zinc-500">{(val / 1000).toFixed(1) + 'k'}</div>}
               <div className="w-full h-full bg-gradient-to-t from-blue-600 to-blue-400 rounded-t opacity-80"></div>
             </div>
@@ -188,7 +188,7 @@ export default function ShopDashboard() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <StatCard title="Revenue" value={totalRevenue} suffix="KSh" color="text-orange-400" />
               <StatCard title="Sales" value={filteredSales.length} color="text-white" />
-              <StatCard title="Avg Order" value={avgOrder.toFixed(0)} suffix="KSh" color="text-white" />
+              <StatCard title="Avg Order" value={Math.round(avgOrder)} suffix="KSh" color="text-white" />
               <StatCard title="Items" value={inventory.length} color="text-white" />
             </div>
             <WeeklyChart sales={filteredSales} />
@@ -201,7 +201,7 @@ export default function ShopDashboard() {
                 }, {})).sort((a: any, b: any) => b[1] - a[1]).slice(0, 5).map(([name, qty], i) => (
                   <div key={i} className="flex justify-between items-center text-xs bg-zinc-800/50 p-2 rounded">
                     <span className="text-zinc-300 truncate pr-2">{name}</span>
-                    <span className="text-zinc-400 font-mono">{qty} sold</span>
+                    <span className="text-zinc-400 font-mono">{Number(qty).toLocaleString(undefined, { maximumFractionDigits: 2 })} sold</span>
                   </div>
                 ))}
               </div>

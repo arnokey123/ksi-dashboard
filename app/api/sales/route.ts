@@ -19,15 +19,26 @@ export async function OPTIONS() {
 
 // GET: Fetch all sales (Returning ID is crucial for management)
 export async function GET() {
-  const { data, error } = await supabase
-    .from('sales')
-    .select('id, data, created_at')
-    .order('created_at', { ascending: false });
+  // Supabase returns at most 1000 rows per request, so page through all of them.
+  const pageSize = 1000;
+  const data: any[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data: page, error } = await supabase
+      .from('sales')
+      .select('id, data, created_at')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(from, from + pageSize - 1);
 
-  if (error) return corsResponse(NextResponse.json([], { status: 500 }));
-  
+    if (error) return corsResponse(NextResponse.json([], { status: 500 }));
+    data.push(...page);
+    if (page.length < pageSize) break;
+  }
+
   // Return ID along with data
-  const mappedData = data.map((d: any) => ({ id: d.id, ...d.data }));
+  // Rows inserted while paging can shift offsets and repeat a row, so dedupe by id.
+  const unique = Array.from(new Map(data.map((d: any) => [d.id, d])).values());
+  const mappedData = unique.map((d: any) => ({ id: d.id, ...d.data }));
   return corsResponse(NextResponse.json(mappedData));
 }
 
